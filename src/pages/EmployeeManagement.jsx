@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { FiEdit2, FiEye, FiPlus, FiTrash2 } from 'react-icons/fi'
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from 'react-router-dom'
+import AddEmployeeModal from '../component/AddEmployeeModal'
+import ViewEmployeeModal from '../component/ViewEmployeeModal'
 import { deleteEmployeeApi, fetchEmployeesApi } from '../services/api'
+import { showConfirmAlert } from '../utils/confirmAlert'
 
 function getInitials(name) {
   return (name || 'EM')
@@ -13,10 +22,45 @@ function getInitials(name) {
 
 function EmployeeManagement() {
   const { searchQuery = '', refreshWorkspace } = useOutletContext() ?? {}
+  const { empId: routeEmpId } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
   const [deletingId, setDeletingId] = useState('')
+  const [addModalOpen, setAddModalOpen] = useState(false)
+  const [editingEmployee, setEditingEmployee] = useState(null)
+  const [viewingEmployee, setViewingEmployee] = useState(null)
+
+  const decodedRouteEmpId = routeEmpId ? decodeURIComponent(routeEmpId) : ''
+  const isAddRoute = location.pathname === '/employees/add'
+  const isBareEditRoute = location.pathname === '/employees/edit'
+  const routeEditingEmployee = !loading
+    ? decodedRouteEmpId
+      ? employees.find(
+          (emp) => emp.empId.toLowerCase() === decodedRouteEmpId.toLowerCase(),
+        ) || null
+      : isBareEditRoute
+        ? employees[0] || null
+        : null
+    : null
+  const activeEmployeeToEdit = editingEmployee || routeEditingEmployee
+  const isModalOpen =
+    addModalOpen || isAddRoute || Boolean(activeEmployeeToEdit)
+  const routeNotFoundMessage =
+    !loading && decodedRouteEmpId && !routeEditingEmployee
+      ? `Employee "${decodedRouteEmpId}" not found.`
+      : ''
+
+  const handleCloseFormModal = () => {
+    setAddModalOpen(false)
+    setEditingEmployee(null)
+    if (isAddRoute || isBareEditRoute || decodedRouteEmpId) {
+      navigate('/employees', { replace: true })
+    }
+  }
 
   useEffect(() => {
     let isMounted = true
@@ -59,6 +103,21 @@ function EmployeeManagement() {
   }, [employees, searchQuery])
 
   const handleDelete = async (empId) => {
+    const targetEmployee = employees.find((emp) => emp.empId === empId)
+    const employeeLabel = targetEmployee?.name
+      ? `${targetEmployee.name} (${empId})`
+      : empId
+
+    const confirmed = await showConfirmAlert({
+      title: 'Delete Employee?',
+      text: `Are you sure you want to delete ${employeeLabel}? This action cannot be undone.`,
+      confirmText: 'Yes, Delete',
+      cancelText: 'Cancel',
+      icon: 'warning',
+      variant: 'danger',
+    })
+    if (!confirmed) return
+
     setDeletingId(empId)
     setErrorMessage('')
     try {
@@ -73,40 +132,34 @@ function EmployeeManagement() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
           Employee Management
         </h1>
-        <p className="text-[11px] text-slate-400">
-          Add, edit, and manage employees in your organization
+        <p className="mt-0.5 text-xs text-slate-500">
+          Add, view, edit, and manage employees in your organization
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[#10255d] bg-white p-4 shadow-2xs dark:border-blue-700 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              All Employees ({employees.length})
-            </h2>
-            <p className="text-[11px] text-slate-400">
-              Fields: Emp ID, Name, Email, Password, Address, Profile
-            </p>
-          </div>
-          <Link
-            to="/employees/add"
-            className="rounded-xl bg-[#5b4ef5] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#4b3ee0]"
+      <div className="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_1px_6px_rgba(15,23,42,0.04)]">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#5b4ef5] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#4b3ee0] cursor-pointer"
           >
-            + Add Employee
-          </Link>
+            <FiPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Add Employee</span>
+          </button>
         </div>
 
-        {errorMessage && (
+        {(errorMessage || routeNotFoundMessage) && (
           <div
             role="alert"
-            className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+            className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
           >
-            {errorMessage}
+            {errorMessage || routeNotFoundMessage}
           </div>
         )}
 
@@ -116,51 +169,67 @@ function EmployeeManagement() {
           </p>
         ) : (
           <>
-            {/* Mobile Card View */}
-            <div className="mt-4 space-y-2.5 md:hidden">
+            {/* Mobile Card View (Borderless with Side Shadow) */}
+            <div className="mt-4 space-y-3 md:hidden">
               {filteredEmployees.map((emp) => (
                 <div
                   key={emp.empId}
-                  className="rounded-xl border border-[#10255d]/60 bg-slate-50/70 p-3 dark:border-blue-800 dark:bg-slate-800/50"
+                  className="rounded-xl bg-[#f8faff] p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700 dark:bg-violet-950/80 dark:text-violet-300">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-700">
                         {getInitials(emp.name)}
                       </div>
                       <div className="min-w-0">
                         <p className="font-mono text-[10px] font-semibold text-slate-400">
                           {emp.empId}
                         </p>
-                        <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                        <p className="truncate text-xs font-semibold text-slate-900">
                           {emp.name}
                         </p>
-                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="truncate text-[11px] text-slate-500">
                           {emp.email}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">
+                    <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-0.5 text-[10px] font-semibold text-violet-700">
                       {emp.profile}
                     </span>
                   </div>
-                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+
+                  <p className="mt-2 text-[11px] text-slate-500">
                     {emp.address}
                   </p>
-                  <div className="mt-3 flex items-center gap-2">
-                    <Link
-                      to={`/employees/edit/${encodeURIComponent(emp.empId)}`}
-                      className="flex-1 rounded-lg border border-[#10255d]/60 bg-white py-1.5 text-center text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-blue-700 dark:bg-slate-900 dark:text-slate-300"
+
+                  <div className="mt-3 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewingEmployee(emp)}
+                      aria-label={`View ${emp.name}`}
+                      title="View"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition hover:bg-blue-600 hover:text-white cursor-pointer"
                     >
-                      Edit
-                    </Link>
+                      <FiEye className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingEmployee(emp)}
+                      aria-label={`Edit ${emp.name}`}
+                      title="Edit"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-700 shadow-2xs transition hover:bg-slate-100 cursor-pointer"
+                    >
+                      <FiEdit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
                       disabled={deletingId === emp.empId}
                       onClick={() => handleDelete(emp.empId)}
-                      className="flex-1 rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[11px] font-medium text-rose-600 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-400 cursor-pointer"
+                      aria-label={`Delete ${emp.name}`}
+                      title="Delete"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:opacity-60 cursor-pointer"
                     >
-                      {deletingId === emp.empId ? 'Deleting...' : 'Delete'}
+                      <FiTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -173,62 +242,84 @@ function EmployeeManagement() {
               )}
             </div>
 
-            {/* Tablet & Desktop Table View */}
-            <div className="mt-4 hidden md:block overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left text-xs">
+            {/* Tablet & Desktop Adjusted Borderless Table */}
+            <div className="mt-5 hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead>
-                  <tr className="border-y border-[#10255d]/25 bg-[#f8f9fc] text-[11px] font-semibold text-slate-500 dark:border-blue-800/70 dark:bg-slate-800/70 dark:text-slate-400">
-                    <th className="px-3 py-2.5">Emp ID</th>
-                    <th className="px-3 py-2.5">Name</th>
-                    <th className="px-3 py-2.5">Email</th>
-                    <th className="px-3 py-2.5">Profile</th>
-                    <th className="px-3 py-2.5">Address</th>
-                    <th className="px-3 py-2.5 text-right">Actions</th>
+                  <tr className="bg-[#f7f9ff] text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="rounded-l-xl px-3.5 py-3 whitespace-nowrap">
+                      Emp ID
+                    </th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Name</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Email</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Profile</th>
+                    <th className="px-3.5 py-3 whitespace-nowrap">Address</th>
+                    <th className="rounded-r-xl px-3.5 py-3 text-right whitespace-nowrap">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#10255d]/15 dark:divide-blue-800/50">
+                <tbody className="divide-y divide-slate-100">
                   {filteredEmployees.map((emp) => (
                     <tr
                       key={emp.empId}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
+                      className="transition hover:bg-[#f8faff]"
                     >
-                      <td className="px-3 py-2.5 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                      <td className="px-3.5 py-3 font-mono text-[11px] font-semibold text-[#001f5b] whitespace-nowrap">
                         {emp.empId}
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-slate-900 dark:text-white">
+                      <td className="px-3.5 py-3 font-medium text-slate-900 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700 dark:bg-violet-950/80 dark:text-violet-300">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700">
                             {getInitials(emp.name)}
                           </div>
                           <span>{emp.name}</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                        {emp.email}
+                      <td className="max-w-[220px] px-3.5 py-3 text-slate-600">
+                        <p title={emp.email} className="truncate">
+                          {emp.email}
+                        </p>
                       </td>
-                      <td className="px-3 py-2.5">
-                        <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">
+                      <td className="px-3.5 py-3 whitespace-nowrap">
+                        <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[10px] font-semibold text-violet-700">
                           {emp.profile}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-500 dark:text-slate-400">
-                        {emp.address}
+                      <td className="max-w-[180px] px-3.5 py-3 text-slate-500">
+                        <p title={emp.address} className="truncate">
+                          {emp.address}
+                        </p>
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td className="px-3.5 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <Link
-                            to={`/employees/edit/${encodeURIComponent(emp.empId)}`}
-                            className="rounded-lg border border-[#10255d]/60 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-blue-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          <button
+                            type="button"
+                            onClick={() => setViewingEmployee(emp)}
+                            aria-label={`View ${emp.name}`}
+                            title="View"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition hover:bg-blue-600 hover:text-white cursor-pointer"
                           >
-                            Edit
-                          </Link>
+                            <FiEye className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingEmployee(emp)}
+                            aria-label={`Edit ${emp.name}`}
+                            title="Edit"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition hover:bg-slate-200 cursor-pointer"
+                          >
+                            <FiEdit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
                           <button
                             type="button"
                             disabled={deletingId === emp.empId}
                             onClick={() => handleDelete(emp.empId)}
-                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-400 dark:hover:bg-rose-900/60 cursor-pointer"
+                            aria-label={`Delete ${emp.name}`}
+                            title="Delete"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:opacity-60 cursor-pointer"
                           >
-                            {deletingId === emp.empId ? 'Deleting...' : 'Delete'}
+                            <FiTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -239,7 +330,7 @@ function EmployeeManagement() {
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-3 py-8 text-center text-xs text-slate-400"
+                        className="px-3.5 py-8 text-center text-xs text-slate-400"
                       >
                         No employees found.
                       </td>
@@ -251,6 +342,35 @@ function EmployeeManagement() {
           </>
         )}
       </div>
+
+      <AddEmployeeModal
+        isOpen={isModalOpen}
+        existingEmployees={employees}
+        employeeToEdit={activeEmployeeToEdit}
+        onClose={handleCloseFormModal}
+        onCreated={(createdEmployee) => {
+          if (createdEmployee) {
+            setEmployees((prev) => [createdEmployee, ...prev])
+          }
+          refreshWorkspace?.()
+        }}
+        onUpdated={(updatedEmployee) => {
+          if (updatedEmployee) {
+            setEmployees((prev) =>
+              prev.map((emp) =>
+                emp.id === updatedEmployee.id ? updatedEmployee : emp,
+              ),
+            )
+          }
+          refreshWorkspace?.()
+        }}
+      />
+
+      <ViewEmployeeModal
+        employee={viewingEmployee}
+        onClose={() => setViewingEmployee(null)}
+        onEdit={(emp) => setEditingEmployee(emp)}
+      />
     </div>
   )
 }

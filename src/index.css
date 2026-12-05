@@ -1,2 +1,46 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.swal2-popup.app-swal-popup {
+  width: min(92vw, 400px);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
+}
+
+.swal2-title.app-swal-title {
+  padding: 0.35rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.swal2-html-container.app-swal-text {
+  margin: 0.45rem 0 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.swal2-actions.app-swal-actions {
+  margin: 1.25rem 0 0;
+  gap: 0.625rem;
+}

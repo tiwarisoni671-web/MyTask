@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { getSession } from '../utils/workspaceStore'
+import { clearSession, getSession } from '../utils/workspaceStore'
 
 const RAW_API_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
@@ -56,6 +56,18 @@ apiClient.interceptors.response.use(
     }
 
     const { status, data } = error.response
+    const requestUrl = error.config?.url || ''
+    if (status === 401 && !requestUrl.includes('/auth/')) {
+      clearSession()
+      if (
+        typeof window !== 'undefined' &&
+        window.location.pathname !== '/login' &&
+        window.location.pathname !== '/register'
+      ) {
+        window.location.replace('/login')
+      }
+    }
+
     return Promise.reject(
       new ApiError(
         data?.message || `Request failed with status ${status}.`,
@@ -70,8 +82,13 @@ apiClient.interceptors.response.use(
 )
 
 // ---------------- AUTH APIS ----------------
+export function fetchNextOrgIdApi() {
+  return apiClient.get('/auth/next-org-id')
+}
+
 export function registerOrganizationApi({
-  orgId,
+  orgId = '',
+  autoGenerateOrgId = true,
   orgName,
   contactPersonName,
   email,
@@ -79,7 +96,10 @@ export function registerOrganizationApi({
   logo,
 }) {
   const formData = new FormData()
-  formData.append('orgId', orgId)
+  if (orgId) {
+    formData.append('orgId', orgId)
+  }
+  formData.append('autoGenerateOrgId', autoGenerateOrgId ? 'true' : 'false')
   formData.append('orgName', orgName)
   formData.append('contactPersonName', contactPersonName)
   formData.append('email', email)

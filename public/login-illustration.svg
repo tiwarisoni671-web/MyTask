@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <defs>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.45" />
+      <stop offset="70%" stop-color="#1D4ED8" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#021D54" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft floor ellipse glow -->
+  <ellipse cx="165" cy="182" rx="118" ry="26" fill="url(#floorGlow)" />
+  <ellipse cx="165" cy="180" rx="86" ry="15" fill="#1E40AF" fill-opacity="0.28" />
+
+  <!-- Subtle floating hexagon badge 1: Users (left) -->
+  <g transform="translate(58, 28)">
+    <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#1D4ED8" fill-opacity="0.55" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.4" />
+    <circle cx="22" cy="18" r="3.6" fill="#FFFFFF" />
+    <circle cx="15" cy="20" r="2.6" fill="#93C5FD" />
+    <circle cx="29" cy="20" r="2.6" fill="#93C5FD" />
+    <path d="M15.5 29C15.5 25.8 18.2 24 22 24C25.8 24 28.5 25.8 28.5 29" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+  </g>
+
+  <!-- Subtle floating hexagon badge 2: Shield Check (center-top) -->
+  <g transform="translate(138, 12)">
+    <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#2563EB" fill-opacity="0.6" stroke="#93C5FD" stroke-opacity="0.65" stroke-width="1.4" />
+    <path d="M22 12L30 15.5V22C30 26.8 26.4 30.2 22 32C17.6 30.2 14 26.8 14 22V15.5L22 12Z" fill="#FFFFFF" />
+    <path d="M18.5 21.8L21 24.3L26 19.3" stroke="#1D4ED8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Subtle floating hexagon badge 3: Settings / Analytics (right) -->
+  <g transform="translate(218, 42)">
+    <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#1E40AF" fill-opacity="0.6" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.4" />
+    <circle cx="22" cy="22" r="5" stroke="#FFFFFF" stroke-width="2.2" />
+    <path d="M22 14V16M22 28V30M14 22H16M28 22H30M16.4 16.4L17.8 17.8M26.2 26.2L27.6 27.6M27.6 16.4L26.2 17.8M17.8 26.2L16.4 27.6" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+
+  <!-- Small stylized plant on left -->
+  <g transform="translate(36, 108)">
+    <path d="M18 58L22 72H32L36 58H18Z" fill="#1E3A8A" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1" />
+    <path d="M27 58V28" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" />
+    <path d="M27 42C20 40 16 33 17 26C24 27 28 33 27 42Z" fill="#3B82F6" fill-opacity="0.85" />
+    <path d="M27 36C34 33 38 26 36 19C29 21 26 28 27 36Z" fill="#60A5FA" fill-opacity="0.9" />
+    <path d="M27 29C22 23 22 15 27 10C32 15 32 23 27 29Z" fill="#93C5FD" />
+  </g>
+
+  <!-- Isometric Laptop Base -->
+  <path d="M104 148L206 130L256 162L146 184L104 148Z" fill="#E2E8F0" />
+  <path d="M104 148L146 184L256 162V167L146 190L104 154V148Z" fill="#94A3B8" />
+  <!-- Keyboard area -->
+  <path d="M122 149L198 135L232 157L152 173L122 149Z" fill="#1E3A8A" fill-opacity="0.75" />
+  <!-- Trackpad -->
+  <path d="M174 170L198 165L206 171L182 176L174 170Z" fill="#CBD5E1" />
+
+  <!-- Isometric Laptop Lid / Screen -->
+  <path d="M98 76L204 60C208 59.4 211 62 211 66V130L104 148L94 82C93.5 78.8 95.5 76.4 98 76Z" fill="#1E3A8A" stroke="#93C5FD" stroke-width="1.8" />
+  <path d="M103 82L203 67V126L108 142L103 82Z" fill="url(#screenGrad)" />
+
+  <!-- Security Shield + Padlock inside screen -->
+  <g transform="translate(133, 81)">
+    <path d="M22 4L40 11.5V24.5C40 34.5 32.2 41.8 22 45.5C11.8 41.8 4 34.5 4 24.5V11.5L22 4Z" fill="url(#shieldGrad)" />
+    <rect x="16" y="22.5" width="12" height="10" rx="2" fill="#FFFFFF" />
+    <path d="M18.5 22.5V19.5C18.5 17.6 20.1 16 22 16C23.9 16 25.5 17.6 25.5 19.5V22.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <circle cx="22" cy="27.2" r="1.4" fill="#1D4ED8" />
+  </g>
+</svg>

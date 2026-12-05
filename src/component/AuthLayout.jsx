@@ -50,7 +50,7 @@ function AuthLayout({
         </div>
 
         <div className="sm:col-span-7 lg:col-span-6 flex justify-center sm:justify-end">
-          <div className="w-full max-w-[490px] rounded-xl bg-white px-4 sm:px-6 py-4 sm:py-5 lg:py-6 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] ring-1 ring-[#10255d] dark:bg-slate-900 dark:ring-blue-700">
+          <div className="w-full max-w-[490px] rounded-xl bg-white px-4 sm:px-6 py-4 sm:py-5 lg:py-6 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.08)] ring-1 ring-[#10255d] dark:bg-slate-900 dark:ring-blue-700">
             <div className="mb-3 sm:mb-3.5 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white">

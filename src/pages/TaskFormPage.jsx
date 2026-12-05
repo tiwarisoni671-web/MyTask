@@ -425,19 +425,30 @@ function TaskFormInner({ decodedTaskId }) {
             >
               Status
             </label>
-            <select
-              id="task-status"
-              name="status"
-              value={formData.status}
-              onChange={handleFieldChange}
-              className={`${getInputClassName(Boolean(errors.status))} cursor-pointer`}
-            >
-              {TASK_STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            {isEditing ? (
+              <select
+                id="task-status"
+                name="status"
+                value={formData.status}
+                onChange={handleFieldChange}
+                className={`${getInputClassName(Boolean(errors.status))} cursor-pointer`}
+              >
+                {TASK_STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id="task-status"
+                name="status"
+                type="text"
+                value="Pending"
+                readOnly
+                className={`${getInputClassName(Boolean(errors.status))} bg-slate-50 cursor-not-allowed font-medium dark:bg-slate-800/80`}
+              />
+            )}
             {errors.status && (
               <p className="mt-0.5 text-[10px] text-rose-600">
                 {errors.status}

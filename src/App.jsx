@@ -2,11 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
 import DashboardLayout from './component/DashboardLayout'
 import Dashboard from './pages/Dashboard'
-import EmployeeFormPage from './pages/EmployeeFormPage'
+import EmployeeDetailPage from './pages/EmployeeDetailPage'
 import EmployeeManagement from './pages/EmployeeManagement'
 import Login from './pages/Login'
 import Register from './pages/Register'
-import TaskFormPage from './pages/TaskFormPage'
 import TaskManagement from './pages/TaskManagement'
 import { getSession } from './utils/workspaceStore'
 
@@ -25,7 +24,7 @@ function OrgOnlyRoute({ children }) {
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/register" replace />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 
@@ -43,7 +42,15 @@ function App() {
           path="/tasks/add"
           element={
             <OrgOnlyRoute>
-              <TaskFormPage />
+              <TaskManagement />
+            </OrgOnlyRoute>
+          }
+        />
+        <Route
+          path="/tasks/edit"
+          element={
+            <OrgOnlyRoute>
+              <TaskManagement />
             </OrgOnlyRoute>
           }
         />
@@ -51,7 +58,7 @@ function App() {
           path="/tasks/edit/:taskId"
           element={
             <OrgOnlyRoute>
-              <TaskFormPage />
+              <TaskManagement />
             </OrgOnlyRoute>
           }
         />
@@ -67,7 +74,23 @@ function App() {
           path="/employees/add"
           element={
             <OrgOnlyRoute>
-              <EmployeeFormPage />
+              <EmployeeManagement />
+            </OrgOnlyRoute>
+          }
+        />
+        <Route
+          path="/employees/edit"
+          element={
+            <OrgOnlyRoute>
+              <EmployeeManagement />
+            </OrgOnlyRoute>
+          }
+        />
+        <Route
+          path="/employees/view/:empId"
+          element={
+            <OrgOnlyRoute>
+              <EmployeeDetailPage />
             </OrgOnlyRoute>
           }
         />
@@ -75,13 +98,13 @@ function App() {
           path="/employees/edit/:empId"
           element={
             <OrgOnlyRoute>
-              <EmployeeFormPage />
+              <EmployeeManagement />
             </OrgOnlyRoute>
           }
         />
       </Route>
 
-      <Route path="*" element={<Navigate to="/register" replace />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }
